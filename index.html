@@ -1013,6 +1013,10 @@ const tagOK=t=>Number.isInteger(t)&&t>999&&t<1e4,tagH=t=>tagOK(t)?`<small class=
 let TAG=0;const keepTag=t=>{if(!tagOK(t))return;TAG=t;try{localStorage.setItem('rare-tag',JSON.stringify([playerId(),NAME,t]))}catch{}document.querySelectorAll('.mytag').forEach(e=>{e.textContent='#'+t;e.hidden=false})};
 async function askTag(){if(!NAME){try{localStorage.removeItem('rare-tag')}catch{}return}if(!SERVER){keepTag(TAG||tagFor(NAME));return}try{const v=JSON.parse(localStorage.getItem('rare-tag'));if(Array.isArray(v)&&v[0]===playerId()&&tagOK(v[2])){TAG=v[2];if(v[1]===NAME)return}}catch{}
  const n=NAME;try{const t=await rpc('my_tag',{p_player:playerId(),p_nick:n,p_ship:purse.ship+'.'+purse.fire});if(n===NAME)keepTag(t)}catch{}}
+let wearT=0,wearing=null;
+async function wear(){clearTimeout(wearT);if(!SERVER||!NAME||!tagOK(TAG)||swapped)return;if(wearing)await wearing;const on=()=>[playerId(),NAME,purse.ship+'.'+purse.fire].join('|'),w=on();try{if(localStorage.getItem('rare-worn')===w)return}catch{}
+ wearing=(async()=>{try{await rpc('my_tag',{p_player:playerId(),p_nick:NAME,p_ship:purse.ship+'.'+purse.fire});localStorage.setItem('rare-worn',w)}catch{}})();await wearing;wearing=null}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ready)wear()});
 document.addEventListener('click',async e=>{const b=e.target.closest?.('.mytag');if(!b||!tagOK(TAG))return;Snd.click();let ok=true;try{await navigator.clipboard.writeText(`${NAME}#${TAG}`)}catch{ok=false}b.textContent=ok?'הועתק':'#'+TAG;setTimeout(()=>b.textContent='#'+TAG,1300)});
 const mytag=()=>`<button type="button" class="mytag" dir="ltr" aria-label="להעתיק את השם והמספר שלי" ${tagOK(TAG)?'':'hidden'}>#${TAG}</button>`;
 function nameRow(){$('optN').hidden=!NAME;$('nameN').innerHTML=esc(NAME)+mytag();$('tName').innerHTML=`שנה שם <s class="ic sdust"></s>${fmt(RENAME)}`;const miss=RENAME-purse.dust;$('tName').disabled=miss>0;$('nameM').textContent=NAME&&miss>0?`כדי לשנות שם חסרים לך עוד ${fmt(miss)} אבק כוכבים.`:''}
@@ -1047,7 +1051,7 @@ const keepQueue=()=>{try{localStorage.setItem('rare-queue',JSON.stringify(QUEUE)
 function report(q,a,s){if(!SERVER||!a||a.length<2)return;QUEUE.push({q,a:a.slice(0,30),s});QUEUE=QUEUE.slice(-200);keepQueue()}
 function flush(){if(!SERVER)return Promise.resolve(false);return flushing??=(async()=>{while(QUEUE.length){const s=QUEUE[0].s,lot=QUEUE.filter(x=>x.s===s).slice(0,5);await rpc('submit_answers',{p_player:playerId(),p_source:s,p_answers:lot.map(({q,a})=>({q,a}))});QUEUE=QUEUE.filter(x=>!lot.includes(x));keepQueue()}return true})().catch(()=>false).finally(()=>{flushing=null})}
 if(SERVER){try{if(SURVEY?.length&&localStorage.getItem('rare-sent')!=='1'){SURVEY.forEach(x=>report(x.q,x.a,'tutorial'));localStorage.setItem('rare-sent','1')}}catch{}
- flush();addEventListener('online',flush);refresh().then(getDaily).then(()=>{if(!entered)showName();loadBoard('day')})}
+ flush();addEventListener('online',flush);refresh().then(getDaily).then(()=>wear()).then(()=>{if(!entered)showName();loadBoard('day')})}
 // new questions first, then the real counts. Both are kept for next time, and used at once if no game is running
 async function refresh(){
  try{const set=await rpc('get_questions',{p_have:QV});if(Array.isArray(set?.list)&&okSet(set.list)){try{localStorage.setItem('rare-qs',JSON.stringify(set))}catch{}if(!S.on&&takeSet(set)){buildQS();try{applyReal(JSON.parse(localStorage.getItem('rare-real')))}catch{}S=game(false);draw()}}}catch{}
@@ -1257,7 +1261,7 @@ const okP=q=>q&&Number.isFinite(q.dust)&&q.dust>=0&&Array.isArray(q.own)&&q.own.
 try{const q=JSON.parse(localStorage.getItem('rare-purse'));if(okPurse(q))purse=q}catch{}
 async function gift(){const w=/^#gift=([\w-]{8,40})$/.exec(location.hash)?.[1];if(!w)return;history.replaceState(null,'',location.pathname+location.search);try{const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(w)))].map(x=>x.toString(16).padStart(2,'0')).join('');if(h!=='bb22c7c06ca187f60d30e699b604e436f11b5227809cce56c7bea0dc6025e6cc')return;purse.dust+=100000;bank();Snd.tier(5)}catch{}}
 let ready=false; // purchases can earn an achievement, but not while the page is still being set up
-const bank=()=>{try{localStorage.setItem('rare-purse',JSON.stringify(purse))}catch{}document.querySelectorAll('.dust').forEach(e=>e.textContent=(e.closest('#badges')?brief:fmt)(purse.dust));setTimeout(fitTop,0);if(ready)toast(awards())};
+const bank=()=>{try{localStorage.setItem('rare-purse',JSON.stringify(purse))}catch{}document.querySelectorAll('.dust').forEach(e=>e.textContent=(e.closest('#badges')?brief:fmt)(purse.dust));setTimeout(fitTop,0);clearTimeout(wearT);wearT=setTimeout(()=>wear(),700);if(ready)toast(awards())};
 const earned=()=>Math.floor(S.score/(TUR?170:100))+S.log.reduce((a,l)=>a+(l.name?BONUS[l.k]:0),0);
 // The shop holds four ships and four engines: two common ones, a special one that is easy to reach and a special one to save for. It restocks every Sunday at midnight.
 const GRADE=['','רגיל','','מיוחד'];let peek=0; // peek: weeks ahead, for testing only
@@ -1317,11 +1321,11 @@ let bdAll=false;function drawBoard(state){const v=BOARDS[bdK],B=$('bdB'),M=['י�
  document.querySelectorAll('[data-bd]').forEach(e=>{const on=e.dataset.bd===bdK;e.setAttribute('aria-selected',on);e.tabIndex=on?0:-1});
  const head=`${{day:`טיסה מספר #${fmt(flightNo())}.`,week:'כל הק״מ מיום ראשון עד שבת.',month:`כל הק״מ של חודש ${M}.`,all:'כל הק״מ מאז הטיסה הראשונה. הטבלה הזאת לא מתאפסת.'}[bdK]}${bdK==='all'?'':`<br><b>מתאפס ב${resetAt(bdK)}</b>${bdK==='day'?` (בעוד <span class="num till" dir="ltr">${till()}</span>)`:''}`}`;
  if(!v){B.innerHTML=`<p class="note" id="bdN">${head}</p><p class="msg" role="status">${state==='off'?'אין חיבור כרגע. בדוק את האינטרנט ונסה שוב.':'טוען את הטבלה…'}</p>${state==='off'?'<button class="go wide" id="bdR" style="--c:#ffd93b">נסה שוב</button>':''}`;if($('bdR'))$('bdR').onclick=()=>{Snd.click();showBoard(bdK)};return}
- const T=v.top.map(p=>({...p,ship:okShip(p.ship),fire:okFire(p.fire)}));for(const p of T)if(three&&!pics[p.ship])pics[p.ship]=three.shot(p.ship);
+ const T=v.top.map(p=>({...p,ship:p.me?purse.ship:okShip(p.ship),fire:p.me?purse.fire:okFire(p.fire)}));for(const p of T)if(three&&!pics[p.ship])pics[p.ship]=three.shot(p.ship);
  const pod=[1,0,2].map(i=>{const p=T[i];return p?`<div class="p${i+1} ${p.me?'me':''}" ${seeP(p)}><div class="shp">${p.place===1?'<div class="crn" aria-hidden="true"></div>':''}<canvas data-fire="${p.fire}" width="96" height="78" aria-hidden="true"></canvas>${pics[p.ship]?`<img alt="" src="${pics[p.ship]}">`:''}</div><div class="st"><img alt="מקום ${p.place}" src="${cupPic(Math.min(2,p.place-1),true)}"><span>${esc(p.name)}</span>${tagH(p.tag)}<b class="num">${fmt(p.km)}</b></div></div>`:'<div></div>'}).join('');
  const line=p=>`<div class="bl ${p.me?'me':''} p${p.place<4?p.place:0}" ${seeP(p)}><u style="width:${(p.km/Math.max(1,T[0]?.km||1)*100).toFixed(1)}%"></u><i>${fmt(p.place)}</i>${pics[p.ship]?`<img class="s" alt="" src="${pics[p.ship]}">`:'<s></s>'}<span>${esc(p.name)}${p.me?' (אתה)':''}${tagH(p.tag)}</span><b><span class="num">${fmt(p.km)}</span> ק״מ${bdK==='day'?emo(reach(p.km)):''}</b></div>`;
  // the short list: places 1 to 3, then you between the pilot above and the pilot below. Everybody has a running number i, also when places are shared
- T.forEach((p,i)=>p.i=i+1);const pool=[...T,...(Array.isArray(v.near)?v.near:[]).filter(p=>p&&Number.isFinite(p.i)&&Number.isFinite(p.km)&&p.i>T.length).map(p=>({...p,name:String(p.name),ship:okShip(p.ship)}))].sort((a,b)=>a.i-b.i),mi=pool.find(p=>p.me)?.i,part=n=>mi?pool.filter(p=>Math.abs(p.i-mi)<=n):pool.filter(p=>p.i>3&&p.i<=(n>1?28:5)),wide=part(25),near=bdAll?wide:part(1),count=l=>l.filter(p=>p.i>3).length,more=count(wide)>count(part(1));
+ T.forEach((p,i)=>p.i=i+1);const pool=[...T,...(Array.isArray(v.near)?v.near:[]).filter(p=>p&&Number.isFinite(p.i)&&Number.isFinite(p.km)&&p.i>T.length).map(p=>({...p,name:String(p.name),ship:p.me?purse.ship:okShip(p.ship)}))].sort((a,b)=>a.i-b.i),mi=pool.find(p=>p.me)?.i,part=n=>mi?pool.filter(p=>Math.abs(p.i-mi)<=n):pool.filter(p=>p.i>3&&p.i<=(n>1?28:5)),wide=part(25),near=bdAll?wide:part(1),count=l=>l.filter(p=>p.i>3).length,more=count(wide)>count(part(1));
  for(const p of near)if(three&&!pics[p.ship])pics[p.ship]=three.shot(p.ship);
  const short=[...T.slice(0,3),...near.filter(p=>p.i>3)];let last=0;
  const rows=short.map(p=>{const gap=p.i-last-1;last=p.i;return(gap>0?`<div class="gap" aria-label="עוד ${gap} שחקנים ביניהם">עוד ${gap===1?'שחקן אחד':fmt(gap)+' שחקנים'}</div>`:'')+line(p)}).join('');
@@ -1352,7 +1356,7 @@ let party=0;function cheer(){clearInterval(party);const a=document.querySelector
   b(f,'#2a2f6e',0,H-13,W,1);b(f,'#0c1630',0,H-12,W,12);for(let i=0;i<N;i++){const j=still?0:Math.round(Math.abs(Math.sin(n*3.2+i*1.7))*2);folk(i,4+i*(W-8)/N,H-10-j,!still&&Math.sin(n*2.1+i*2.3)>.35)}};
  step();if(!still)party=setInterval(step,60)}
 async function shareGame(e){Snd.click();const t=`אסטרה 🚀 ${N} שאלות ביום, וכל תשובה נדירה מעיפה אותך גבוה יותר. בוא נראה מי מגיע רחוק יותר!\n${/^http/.test(location.protocol)?location.origin+location.pathname:'https://astratrivia.github.io/'}`,b=e.currentTarget;if(navigator.share){try{await navigator.share({text:t});return}catch(x){if(x?.name==='AbortError')return}}try{await navigator.clipboard.writeText(t);b.textContent='הקישור הועתק'}catch{b.textContent='לא הצלחתי להעתיק'}}
-async function showBoard(k){bdK=k;drawBoard();if(LIVE)await sendFlight();const ok=await loadBoard(k);await loadFacts(k);if(bdK===k&&!$('board').hidden){const y=$('board').scrollTop;drawBoard(ok?'':'off');$('board').scrollTop=y}}
+async function showBoard(k){bdK=k;drawBoard();if(LIVE){await sendFlight();await wear()}const ok=await loadBoard(k);await loadFacts(k);if(bdK===k&&!$('board').hidden){const y=$('board').scrollTop;drawBoard(ok?'':'off');$('board').scrollTop=y}}
 function openBoard(e){e?.stopPropagation?.();Snd.click();bdFrom=document.activeElement;bdAll=false;$('board').hidden=false;$('board').scrollTop=0;showBoard('day');$('bdX').focus()}
 // ships have different heights, so the crown looks for the highest pixel of the ship and floats just above it
 const TOPS={};function crownUp(){document.querySelectorAll('.pod .crn').forEach(e=>{const m=e.parentNode.querySelector('img');if(!m)return;const set=t=>{e.style.top=Math.max(-78,Math.round(-26+t*132-57))+'px'};if(m.src in TOPS)return set(TOPS[m.src]);
@@ -2619,7 +2623,7 @@ setInterval(async()=>{if(!SERVER||document.hidden||swapped||$('load'))return;con
  if(FR?.due?.length){frFrom=$('begin');payFr();return}
  if(REF&&!ACC&&ST.games>0&&get('refday')!==today()){put('refday',today());signIn(()=>{},'begin');$('authT').textContent='המתנה שלך מחכה!'}},1500);
 // ---------- a newer version of the game is fetched by itself, quietly, while the lobby is open ----------
-const VER='b35527e7270c';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
+const VER='00775a43f994';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
 setTimeout(fresher,300);setInterval(fresher,4000);
 // back to the control room. A game in progress waits here, with its clock still running
 let flewNow=false;

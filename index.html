@@ -2305,6 +2305,30 @@ const room=(()=>{
  const scare=n=>{const C=CAT;if(!C||C.fled||C.s==='off')return;C.fled=1;C.d=-1;if(C.s==='peek'){CAT=null;catAt=n+25000+Math.random()*32000;return}C.s='boo';C.at=n};
  const catTap=e=>{if(dead||t0||!catHit||!CAT||CAT.fled)return false;const x=e.clientX/RC,y=e.clientY/RC;if(Math.abs(x-catHit[0])>13||y<catHit[1]-16||y>catHit[1]+4)return false;scare(performance.now());return true};
  // the control desk, and an astronaut sitting at it with his back to us
+ // ---------- new year: two days of fireworks, lights, balloons and a party hat ----------
+ const NY=()=>{const d=today();return d===20819||d===20820},NC=['#ff6fd0','#ffd93b','#5df08a','#4ac8ff','#ff8a5c','#b58cf0'];
+ function sky(n){const {wx,wy,ww,wh}=SC,d=(c,x,y)=>{x=Math.round(x);y=Math.round(y);if(inWin(x,y))b(c,x,y,1,1)},C=[['#ff6fd0','#a83a9a','#ffd0f0'],['#ffd93b','#c9781e','#fff3b0'],['#7ff0ff','#2a7ad0','#e0fbff'],['#5df08a','#1f8a5a','#d0ffe0'],['#ff8a5c','#c4473f','#ffe0c0']];
+  for(let s=0;s<4;s++){const t=n+s*820,i=Math.floor(t/3100),u=t%3100/1000,h=k=>hash(i*17+s*5+k),x=wx+ww*([.1,.86,.72,.3][s]+(h(1)-.5)*.14),y=wy+wh*(.24+h(2)*.34),R=(7+h(3)*9)*Math.min(1,wh/46),c=C[(i+s*2)%5];
+   if(u<.7){const k=u/.7,Y=wy+wh-(wy+wh-y)*k;for(let q=0;q<5;q++)d(q<2?'#fff3b0':c[1],x+Math.sin((Y+q)*.5)*.8,Y+q);continue}
+   const k=(u-.7)/1.5;if(k>1)continue;const e=1-(1-k)**3;if(k<.07)for(let a=-2;a<3;a++){d('#ffffff',x+a,y);d('#ffffff',x,y+a)}
+   for(let a=0;a<18;a++){const A=a/18*6.283+i,q=R*e*(a%2?1:.66);for(let j=0;j<4;j++){if(k>.55&&hash(a*7+j+Math.floor(n/90))<(k-.55)*2.3)continue;d(j?c[j<3?0:1]:k<.5?'#ffffff':c[2],x+Math.cos(A)*q*(1-j*.14),y+Math.sin(A)*q*(1-j*.14)+k*k*4)}}}}
+ function year(n){const {x,y,w,h}=M,G={2:['####','...#','...#','####','#...','#...','####'],0:['####','#..#','#..#','#..#','#..#','#..#','####'],7:['####','...#','..#.','..#.','.#..','.#..','.#..']},st=w>=28?6:5,z=h>=30?2:1,X=x+Math.floor((w-st*3-4)/2),Y=y+(h>=30?7:2);b('#0d1826',x,y,w,h);
+  for(let i=0;i<22;i++){const f=(hash(i+9)*h+n/(150+i*6))%h,X0=x+hash(i+40)*(w-2);b(NC[i%6],X0,y+f,i%3?1:2,1)}
+  for(const o of [1,0])[...'2027'].forEach((d,i)=>G[d].forEach((l,j)=>[...l].forEach((c,k)=>{if(c==='#')b(o?'#8a4a1e':(k+i*6-j+80-Math.floor(n/70)%70)%70<3?'#ffffff':j<2?'#fff3b0':j<5?'#ffd93b':'#f0a63c',X+i*st+k+o,Y+j*z+o,1,z)})));
+  for(const [a,c] of [[0,0],[1,0],[0,1],[1,1]]){b('#f0ba57',a?x+w-4:x,c?y+h-1:y,4,1);b('#f0ba57',a?x+w-1:x,c?y+h-4:y,1,4)}}
+ function party(n){const {wx,wy,ww,wh}=SC,T=M.F-M.dh,LB=['#ff5f7a','#ffd93b','#5df08a','#4ac8ff','#ff8fe0'],LD=['#a8283f','#c9861e','#2a8a52','#1f6fb0','#a83a8a'];
+  // ribbons on the side walls
+  for(const m of [0,1])for(let i=0;i<wh*.2+M.y+20-(wy+wh);i++){const X=1+Math.round(Math.sin(i*.55+n/900)*2+2);b(i%6<3?m?'#ffd93b':'#ff6fb0':'#f4f6fb',m?W-2-X:X,wy+wh+1+i,2,1)}
+  // a string of lights over the window
+  {const N=Math.max(3,Math.round(ww/30)),L=(ww+8)/N;let k=0;for(let s=0;s<N;s++)for(let i=0;i<L;i++){const X=Math.round(wx-4+s*L+i),Y=wy-4+Math.round(Math.sin(i/L*3.1416)*5);b('#3f6a58',X,Y,1,1);b('#0c1420',X,Y+1,1,1);if(i%8===3){const c=k++%5,on=(Math.floor(n/520)+k)%3!==0;if(on){b(LB[c]+'38',X-4,Y+1,9,7);b(LB[c]+'38',X-3,Y,7,9)}b('#22303e',X-1,Y+1,3,1);b(LD[c],X-2,Y+2,5,5);b(LD[c],X-1,Y+7,3,1);if(on){b(LB[c],X-1,Y+2,3,4);b('#ffffff',X-1,Y+3,1,1)}}}}
+  // balloons tied to the desk
+  const R=[3,5,6,7,7,7,7,7,6,6,5,4,3,2],ball=(x,y,c,d,tx,i)=>{x+=Math.round(Math.sin(n/1400+i*2)*1.3);y=Math.round(y+Math.sin(n/1100+i*1.7)*1.4);for(let k=0;k<=22;k++){const u=k/22;b('#9fb4c8',x+(tx-x)*u*u+Math.sin(u*5+n/900+i),y+9+(T-y-8)*u,1,1)}R.forEach((w,j)=>b('#101927',x-w-1,y-7+j,w*2+3,1));b('#101927',x-3,y-8,7,1);b('#101927',x-2,y+7,5,2);R.forEach((w,j)=>{b(c,x-w,y-7+j,w*2+1,1);b(d,x+w-(j>8?w:2),y-7+j,j>8?w+1:3,1)});b('#ffffff',x-4,y-4,2,3);b('#ffffff',x-3,y-5,2,1);b(d,x-1,y+7,3,1)},h=M.h;
+  ball(9,M.y+h*.45,'#ffcf4a','#d98f22',21,0);ball(W-9,M.y+h*.15,'#b58cf0','#7a52bd',W-22,3);if(h>=30){ball(20,M.y+h*.19,'#ff6f8c','#c23a5e',22,1);ball(15,M.y+h*.74,'#5cc8f0','#2a86bd',21,2);ball(W-20,M.y+h*.4,'#62d68c','#2f9a5c',W-23,4)}
+  // confetti that already landed
+  for(let i=0;i<90;i++){const Y=M.F+2+hash(i+300)*(H-M.F-3);b(NC[i%6],hash(i+200)*W,Y,i%2?2:1,1)}}
+ function falling(n){for(let i=0;i<26;i++){const t=(hash(i+500)*9000+n)%9000/9000,Y=M.top-3+t*(H-M.top);b(NC[i%6],hash(i+600)*W+Math.sin(n/500+i)*3,Y,Math.floor(n/180+i)%3?1:2,Math.floor(n/180+i)%3?2:1)}}
+ function hat(hx,hy,hr){const X=Math.round(hx),h=Math.round(hr*1.9),Y=Math.round(hy-hr*.72)-h,wd=Math.round(hr*1.05);for(let j=0;j<h;j++){const w=Math.round(j/h*wd*.86);for(let i=-w;i<=w;i++){const s=((i+j)%8+8)%8<4;b(s?i>w*.4?'#c23a7e':'#ff6fb0':i>w*.4?'#d9962a':'#ffe07a',X+i,Y+j,1,1)}b('#101927',X-w-1,Y+j,1,1);b('#101927',X+w+1,Y+j,1,1)}b('#101927',X-3,Y-5,7,6);b('#ffffff',X-2,Y-4,5,4);b('#7ff0ff',X-1,Y-3,3,2);b('#ffffff',X-wd,Y+h,wd*2+1,2);b('#c8d6e4',X+2,Y+h,wd-1,2)}
+ function cake(X,T){['....y....','....w....','.pppppppp','pPpPPpPpp','ccccccccc','CcCCcCcCC'].forEach((l,j)=>[...l].forEach((q,i)=>{const c={y:'#ffd93b',w:'#ffffff',p:'#ff9ac8',P:'#ffd0e6',c:'#c98a58',C:'#a86a42'}[q];if(c)b(c,X+i,T-5+j,1,1)}))}
  function desk(n,cheer){
   const {two,dh:h,F,SI}=M,T=F-h,L=SI+(two?1:0),D=W-2*L,cx=Math.floor(W/2),lit=(i,s)=>hash(i*31+Math.floor(n/s+hash(i)*7))>.5;
   b('#00000050',L-2,F-1,D+4,3);
@@ -2319,6 +2343,7 @@ const room=(()=>{
   b('#78858e',L,fy,D,1);b('#4d5963',L,F-1,D,1);
   // room for the knees
   const kw=two?24:20,ky=T+Math.ceil(slope)-2;b('#a9b5bb',cx-kw/2-1,ky-1,kw+2,1);b('#4d5963',cx-kw/2-1,ky,kw+2,F-ky);b('#222e3a',cx-kw/2,ky+1,kw,F-ky-1);b('#2d3b49',cx-kw/2+2,ky+3,kw-4,F-ky-4);
+  if(NY())cake(Math.min(W-33,cx+60),T);
   cat(n,T,L+Math.round(slope*.34)+8,L+D-Math.round(slope*.34)-8,cx,F);
   // the astronaut from behind, looking at the screens: everything round, shaded softly, no outline
   const z=two?1:.8,floor=F+(two?3:2),B=floor-Math.round(6*z),hr=7.6*z,sh=B-Math.round(19*z),up=cheer?Math.sin(n/110)*1.6:0,hx=cx+(cheer?0:CAT&&['leap','land','boo','off'].includes(CAT.s)?Math.sign(CAT.x-cx)*1.4:[0,0,0,1,0,0,-1,0][Math.floor(n/1900)%8]*.8),hy=sh-hr*.62+(cheer?-Math.sin(n/110)-1:Math.sin(n/1300)>.6?.6:0);
@@ -2333,7 +2358,7 @@ const room=(()=>{
   ball(cx+.5,sh+9*z,9.6*z,9.6*z,SUIT,2.5,B-3);
   ball(cx+.5,sh+9.6*z,6.2*z,6.6*z,PACK,3.6,B-3);b('#2b4553',cx-3*z,sh+7*z,3,1);b('#2b4553',cx-3*z,sh+7*z+2,3,1);b(Math.floor(n/900)%2?'#8ce8c4':'#3f7f78',cx+3*z,sh+7*z,2,2);
   ball(cx+.5,sh+.4*z,6.2*z,2.2*z,RING);
-  ball(hx+.5,hy,hr,hr*.97,SUIT);for(const m of [-1,1])ball(hx+.5+m*hr*.95,hy+.6,1.6*z,2.4*z,RING);
+  ball(hx+.5,hy,hr,hr*.97,SUIT);for(const m of [-1,1])ball(hx+.5+m*hr*.95,hy+.6,1.6*z,2.4*z,RING);if(NY())hat(hx,hy,hr);
   ball(cx+.5,B-1.4*z,10.6*z,2.4*z,SEAT,4);
   // the back rest in front of us, low enough to leave his shoulders and pack in sight
   {const w=Math.round(15*z),h=Math.round(8*z),X=cx-Math.floor(w/2),Y=B-Math.round(10.5*z);b(SEAT[0],X-1,Y+1,w+2,h-2);b(SEAT[0],X,Y,w,h);b(SEAT[1],X,Y+1,w,h-2);b(SEAT[2],X+1,Y+1,w-3,h-3);b(SEAT[3],X+1,Y,w-2,1);b(SEAT[3],X,Y+1,1,h-4);for(let y=3;y<h-2;y+=2)b(SEAT[1],X+3,Y+y,w-6,1);b(SEAT[0],cx-1,Y+h,3,2)}
@@ -2443,7 +2468,7 @@ const room=(()=>{
   const {SI,f1,FY}=SC;q.drawImage(K,0,0);
   // stars drift past the window, and every few seconds somebody drops by
   {const {wx,wy,ww,wh}=SC;for(let i=0;i<46;i++){const x=Math.floor(wx+(hash(i+3)*ww+n/1000*(i%3===0?1.1:.5))%ww),y=Math.floor(wy+hash(i+71)*wh);if(!inWin(x,y)||Math.hypot(x-(wx+ww*.09),y-(wy+wh+SC.er*.42))<SC.er+4)continue;const t=Math.sin(n/500+i*2.1);b(t>.75?'#ffffff':i%6===0?'#ffb0e6':i%5===0?'#8fe9ff':t<-.6?'#5a6499':'#c9d3ff',x,y,1,1);if(i%15===0&&t>.55){b('#ffffff70',x-1,y,3,1);b('#ffffff70',x,y-1,1,3)}}}
-  visit(n);
+  if(NY())sky(n);visit(n);
   // status lights on the strip between the window and the screens
   for(let i=0;i<Math.floor((W-2*SI)/5);i++){const on2=hash(i*13+Math.floor(n/700+hash(i)*5))>.35;b(on2?(i%9===4?'#d9a45e':'#7d97b0'):'#273852',SI+3+i*5,M.top-6,2,1)}
   const d=new Date(),two=v=>String(v).padStart(2,'0'),tt=two(d.getHours())+':'+two(d.getMinutes())+':'+two(d.getSeconds());
@@ -2451,9 +2476,9 @@ const room=(()=>{
   
   // the wall
   ink=true;for(const o of M.cells){q.save();q.beginPath();q.rect(o.x-1,o.y-1,M.w+2,M.h+1);q.clip();mini(o.x,o.y,M.w,M.h,o.k,n*.4+o.t);q.restore()}ink=false;
-  if(!on)radar(n);else{b('#4a6283',M.x-1,M.y-1,M.w+2,M.h+2);b('#0c1420',M.x,M.y,M.w,M.h)}
+  if(!on)NY()&&M.h>=30?year(n):radar(n);else{b('#4a6283',M.x-1,M.y-1,M.w+2,M.h+2);b('#0c1420',M.x,M.y,M.w,M.h)}
   if(!t0)[M,...M.cells].forEach((o,i)=>{guest(o,i,n);snow(o,i,n)});
-  if(raw<=ALARM)desk(n,cheer);lamps(raw);
+  if(NY())party(n);if(raw<=ALARM)desk(n,cheer);if(NY())falling(n);lamps(raw);
   // camera
   const k=t0?Math.max(0,Math.min(1,(e-380)/1000)):0,s=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,z=Math.pow(M.z,s),cx=M.x+M.w/2,cy=M.y+M.h/2,X=cx+(W/2-cx)*s,Y=cy+(H/2-cy)*s;
   g.imageSmoothingEnabled=false;g.drawImage(R,Math.round(X-cx*z),Math.round(Y-cy*z),Math.round(W*z),Math.round(H*z));
@@ -2624,7 +2649,7 @@ setInterval(async()=>{if(!SERVER||document.hidden||swapped||$('load'))return;con
  if(FR?.due?.length){frFrom=$('begin');payFr();return}
  if(REF&&!ACC&&ST.games>0&&get('refday')!==today()){put('refday',today());signIn(()=>{},'begin');$('authT').textContent='המתנה שלך מחכה!'}},1500);
 // ---------- a newer version of the game is fetched by itself, quietly, while the lobby is open ----------
-const VER='781f110b6f43';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
+const VER='de8512bfa2d6';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
 setTimeout(fresher,300);setInterval(fresher,4000);
 // back to the control room. A game in progress waits here, with its clock still running
 let flewNow=false;

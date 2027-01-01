@@ -1276,6 +1276,7 @@ function round(L,c,k){const a=[...L],n=a.length;if(c<=0)return a;const old=round
 function stock(items){const e=items===SHIPS?0:1,w=weekNo()-2973,at=(k,p)=>{const L=ROUND1[e][k],n=L.length;return round(L,Math.floor(p/n),k+1+e*3)[p%n]};
  return(w<0?[['pencil','pstripe','duck','sheep'],['bubbles','peach','notes','popcorn']][e]:[at(0,w*2),at(0,w*2+1),at(1,w),at(2,w)]).map(id=>items.find(x=>x.id===id))}
 if(weekNo()<2973){Object.assign(SHIPS.find(x=>x.id==='pencil'),{g:1,cost:100});Object.assign(SHIPS.find(x=>x.id==='duck'),{cost:600});Object.assign(FIRES.bubbles,{g:1,cost:150})} // on sale like this until 27.12.2026
+for(const x of [...SHIPS,...Object.values(FIRES)])x.cost=Math.round(x.cost*.15)*10;
 const ENGINES=Object.entries(FIRES).map(([id,x])=>({id,...x}));
 const FIRE_IDS=Object.keys(FIRES),okShip=v=>SHIPS.some(x=>x.id===v)?v:'classic',okFire=v=>Object.hasOwn(FIRES,v)?v:'classic';
 // every ship on a list or a map burns with its own pilot's engine. One timer serves whatever is on the screen
@@ -2623,7 +2624,7 @@ setInterval(async()=>{if(!SERVER||document.hidden||swapped||$('load'))return;con
  if(FR?.due?.length){frFrom=$('begin');payFr();return}
  if(REF&&!ACC&&ST.games>0&&get('refday')!==today()){put('refday',today());signIn(()=>{},'begin');$('authT').textContent='המתנה שלך מחכה!'}},1500);
 // ---------- a newer version of the game is fetched by itself, quietly, while the lobby is open ----------
-const VER='00775a43f994';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
+const VER='781f110b6f43';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
 setTimeout(fresher,300);setInterval(fresher,4000);
 // back to the control room. A game in progress waits here, with its clock still running
 let flewNow=false;

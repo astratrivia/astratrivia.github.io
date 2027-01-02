@@ -2310,7 +2310,7 @@ const room=(()=>{
  const catTap=e=>{if(dead||t0||!catHit||!CAT||CAT.fled)return false;const x=e.clientX/RC,y=e.clientY/RC;if(Math.abs(x-catHit[0])>13||y<catHit[1]-16||y>catHit[1]+4)return false;scare(performance.now());return true};
  // the control desk, and an astronaut sitting at it with his back to us
  // ---------- new year: two days of fireworks, lights, balloons and a party hat ----------
- const NY=()=>{const d=today();return d===20819||d===20820},NC=['#ff6fd0','#ffd93b','#5df08a','#4ac8ff','#ff8a5c','#b58cf0'];
+ const NY=()=>false,NC=['#ff6fd0','#ffd93b','#5df08a','#4ac8ff','#ff8a5c','#b58cf0'];
  const YR=document.createElement('em');YR.textContent='2027';YR.hidden=true;YR.setAttribute('aria-hidden','true');YR.style.cssText='position:absolute;right:-4px;top:calc(100% + 7px);font:700 30px/1 Handjet,Cousine,monospace;letter-spacing:1px;direction:ltr;color:#ffd93b;text-shadow:0 -2px 0 #fff3b0,3px 0 #17203a,-3px 0 #17203a,0 -5px #17203a,3px 3px 0 #c9781e,0 3px 0 #c9781e,3px 6px 0 #17203a,-3px 4px 0 #17203a,6px 4px 0 #17203a;z-index:2;pointer-events:none';intro.querySelector('.logo')?.append(YR);
  function sky(n){const {wx,wy,ww,wh}=SC,d=(c,x,y)=>{x=Math.round(x);y=Math.round(y);if(inWin(x,y))b(c,x,y,1,1)},C=[['#ff6fd0','#a83a9a','#ffd0f0'],['#ffd93b','#c9781e','#fff3b0'],['#7ff0ff','#2a7ad0','#e0fbff'],['#5df08a','#1f8a5a','#d0ffe0'],['#ff8a5c','#c4473f','#ffe0c0']];
   for(let s=0;s<4;s++){const t=n+s*820,i=Math.floor(t/3100),u=t%3100/1000,h=k=>hash(i*17+s*5+k),x=wx+ww*([.1,.86,.72,.3][s]+(h(1)-.5)*.14),y=wy+wh*(.24+h(2)*.34),R=(7+h(3)*9)*Math.min(1,wh/46),c=C[(i+s*2)%5];
@@ -2654,7 +2654,7 @@ setInterval(async()=>{if(!SERVER||document.hidden||swapped||$('load'))return;con
  if(FR?.due?.length){frFrom=$('begin');payFr();return}
  if(REF&&!ACC&&ST.games>0&&get('refday')!==today()){put('refday',today());signIn(()=>{},'begin');$('authT').textContent='המתנה שלך מחכה!'}},1500);
 // ---------- a newer version of the game is fetched by itself, quietly, while the lobby is open ----------
-const VER='b6f325bf7a94';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
+const VER='66345693c09b';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
 setTimeout(fresher,300);setInterval(fresher,4000);
 // back to the control room. A game in progress waits here, with its clock still running
 let flewNow=false;
